@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-12-01T14:52:00.851Z",
+  "url": "http://127.0.0.1:4173/",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "limits": {
+    "glbMaxBytes": 5242880,
+    "maxTriangles": 60000,
+    "cameraZ": 0.02,
+    "cameraX": 0.06,
+    "meanAbsDiff": 1.2,
+    "changedFraction": 0.004
+  },
+  "checks": [
+    {
+      "id": "glb-contract",
+      "ok": true,
+      "detail": "glTF2 · 0.73 MB · 39320 tris · 50 nodes · 5 materials · 46 pearls",
+      "bytes": 765656,
+      "triangles": 39320,
+      "nodes": 50,
+      "materials": 5,
+      "pearls": 46
+    },
+    {
+      "id": "camera@50",
+      "ok": true,
+      "detail": "x=6.400 (r0=6.4) z=0.000 y=2.366 at progress=0.500",
+      "x": 6.4,
+      "y": 2.366303531179564,
+      "z": 3.9188697572715305e-16,
+      "r0": 6.4
+    },
+    {
+      "id": "golden@0",
+      "ok": true,
+      "detail": "meanΔ=0.000 changed=0.00%",
+      "sizeMismatch": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0
+    },
+    {
+      "id": "golden@25",
+      "ok": true,
+      "detail": "meanΔ=0.000 changed=0.00%",
+      "sizeMismatch": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0
+    },
+    {
+      "id": "golden@50",
+      "ok": true,
+      "detail": "meanΔ=0.000 changed=0.00%",
+      "sizeMismatch": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0
+    },
+    {
+      "id": "golden@75",
+      "ok": true,
+      "detail": "meanΔ=0.000 changed=0.00%",
+      "sizeMismatch": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0
+    },
+    {
+      "id": "golden@100",
+      "ok": true,
+      "detail": "meanΔ=0.000 changed=0.00%",
+      "sizeMismatch": false,
+      "meanAbsDiff": 0,
+      "changedFraction": 0
+    },
+    {
+      "id": "explode-order",
+      "ok": true,
+      "detail": "tops @100%: straw=5.53 film=4.90 tea=4.50 cup=1.90",
+      "flat": {
+        "cup": 1.8980000019073486,
+        "tea": 1.7999999523162842,
+        "film": 1.909999966621399,
+        "straw": 2.1951034175716897
+      },
+      "blown": {
+        "cup": 1.8980000019073486,
+        "tea": 4.499999952316284,
+        "film": 4.904944180025154,
+        "straw": 5.534242183417454
+      }
+    },
+    {
+      "id": "no-errors",
+      "ok": true,
+      "detail": "clean console, no failed requests",
+      "errors": []
+    }
+  ],
+  "goldens": [
+    {
+      "stop": 0,
+      "file": "goldens/stop-000.png",
+      "status": "compared",
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "ok": true
+    },
+    {
+      "stop": 0.25,
+      "file": "goldens/stop-025.png",
+      "status": "compared",
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "ok": true
+    },
+    {
+      "stop": 0.5,
+      "file": "goldens/stop-050.png",
+      "status": "compared",
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "ok": true
+    },
+    {
+      "stop": 0.75,
+      "file": "goldens/stop-075.png",
+      "status": "compared",
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "ok": true
+    },
+    {
+      "stop": 1,
+      "file": "goldens/stop-100.png",
+      "status": "compared",
+      "meanAbsDiff": 0,
+      "changedFraction": 0,
+      "ok": true
+    }
+  ],
+  "asset": {
+    "bytes": 765656,
+    "triangles": 39320,
+    "nodes": 50,
+    "pearls": 46,
+    "materials": 5
+  },
+  "env": {
+    "chrome": "158.0.8127.37",
+    "dpr": 1,
+    "assetMissing": false
+  },
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "durationMs": 21826
+  },
+  "mode": "verify",
+  "reportHash": "1b7613d3be875a40"
+}

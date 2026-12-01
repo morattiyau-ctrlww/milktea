@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>圓圓珍珠奶茶 — 一杯，五層。</title>
+<meta name="description" content="滾動拆解一杯圓圓珍珠奶茶：封膜、杯身、茶底、珍珠。" />
+<meta name="theme-color" content="#f4ece1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23f4ece1'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%232b2119'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --cream:#f4ece1;
+    --ink:#2b2119;
+    --muted:#8a7a6a;
+    --accent:#a8442f;
+    --line:rgba(43,33,25,.16);
+    --pad:clamp(20px,4vw,56px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"PingFang TC","PingFang HK","Hiragino Sans TC","Noto Sans TC",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  #app{position:fixed;inset:0;z-index:0}
+  #app canvas{display:block;width:100%;height:100%}
+
+  /* scroll runway */
+  #runway{height:640vh;position:relative;z-index:1}
+
+  .veil{
+    position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:
+      radial-gradient(120% 85% at 50% 42%, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 45%, rgba(96,66,44,.09) 100%);
+  }
+
+  #ui{position:fixed;inset:0;z-index:3;pointer-events:none;padding:var(--pad);display:grid;
+      grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:16px}
+
+  /* brand */
+  .brand{display:flex;align-items:center;gap:12px;grid-column:1;grid-row:1}
+  .mark{
+    width:38px;height:38px;border-radius:50%;
+    border:1.5px solid var(--ink);
+    display:grid;place-items:center;
+    font-family:"Songti TC","Noto Serif TC",serif;font-size:19px;line-height:1;
+  }
+  .wordmark{display:flex;flex-direction:column;gap:2px}
+  .wordmark b{font-weight:600;font-size:15px;letter-spacing:.22em}
+  .wordmark span{font-size:9px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+
+  /* right rail */
+  .rail{grid-column:2;grid-row:1 / span 2;align-self:start;display:flex;flex-direction:column;
+        align-items:flex-end;gap:0;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:6px}
+  .rail .hint{margin-bottom:20px;text-transform:uppercase;font-size:9px;letter-spacing:.28em;color:var(--muted)}
+  .rail .hint::after{content:"";display:block;width:1px;height:34px;margin:10px auto 0;background:var(--line)}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .steps li{display:flex;align-items:center;gap:10px;position:relative;padding-right:2px;
+            transition:color .45s ease,opacity .45s ease;opacity:.42}
+  .steps li i{font-style:normal;font-size:9px;letter-spacing:.1em;opacity:.7;min-width:14px;text-align:right}
+  .steps li span{font-size:11px;letter-spacing:.18em}
+  .steps li::after{content:"";position:absolute;right:-2px;top:50%;width:0;height:1px;background:var(--accent);
+                   transition:width .45s ease;transform:translateY(-50%)}
+  .steps li.on{opacity:1;color:var(--ink)}
+  .steps li.on::after{width:14px}
+
+  /* caption */
+  .caption{grid-column:1;grid-row:3;align-self:end;max-width:470px;margin-bottom:56px}
+  .caption .kicker{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.3em;
+                   text-transform:uppercase;color:var(--accent);margin-bottom:14px;font-weight:500}
+  .caption .kicker::before{content:"";width:22px;height:1px;background:var(--accent);opacity:.7}
+  .caption h2{
+    font-family:"Songti TC","Noto Serif TC","Songti SC",serif;
+    font-weight:400;font-size:clamp(26px,2.9vw,38px);line-height:1.34;letter-spacing:.01em;margin:0 0 12px;
+  }
+  .caption p{margin:0;font-size:13px;line-height:1.9;color:#5b4c3e;letter-spacing:.03em}
+  .caption .swap{transition:opacity .38s ease,transform .38s ease}
+  .caption.out .swap{opacity:0;transform:translateY(6px)}
+
+  /* bottom meter */
+  .footer{grid-column:1;grid-row:3;align-self:end;display:flex;align-items:center;gap:16px;
+          margin-bottom:8px;font-size:10px;letter-spacing:.2em;color:var(--muted)}
+  .meter{position:relative;width:min(28vw,240px);height:1px;background:var(--line)}
+  .meter__fill{position:absolute;left:0;top:-0.5px;height:2px;width:0%;background:var(--ink)}
+  .pct{font-variant-numeric:tabular-nums;min-width:34px}
+
+  /* loader */
+  #loader{position:fixed;inset:0;z-index:9;background:var(--cream);display:grid;place-content:center;
+          gap:14px;justify-items:center;transition:opacity .7s ease,visibility .7s}
+  #loader.gone{opacity:0;visibility:hidden}
+  #loader .big{font-family:"Songti TC","Noto Serif TC",serif;font-size:34px;letter-spacing:.4em;text-indent:.4em}
+  #loader .small{font-size:10px;letter-spacing:.34em;color:var(--muted);text-transform:uppercase}
+  #loader .bar{width:120px;height:1px;background:var(--line);overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:30%;background:var(--ink);
+                 animation:sweep 1.15s cubic-bezier(.6,0,.4,1) infinite}
+  @keyframes sweep{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+
+  @media (max-width:860px){
+    .rail{display:none}
+    .caption{max-width:none;margin-bottom:50px}
+    .footer .meter{width:34vw}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #loader .bar i{animation:none;width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="veil"></div>
+<div id="runway"></div>
+
+<div id="ui">
+  <div class="brand">
+    <div class="mark">圓</div>
+    <div class="wordmark">
+      <b>圓圓珍珠奶茶</b>
+      <span>yuen yuen · since 1998</span>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="hint">scroll to disassemble</div>
+    <ol class="steps">
+      <li data-i="0"><i>00</i><span>全杯</span></li>
+      <li data-i="1"><i>01</i><span>封膜</span></li>
+      <li data-i="2"><i>02</i><span>杯身</span></li>
+      <li data-i="3"><i>03</i><span>茶底</span></li>
+      <li data-i="4"><i>04</i><span>珍珠</span></li>
+    </ol>
+  </div>
+
+  <div class="caption" id="caption">
+    <div class="swap">
+      <div class="kicker" id="capKicker">00 — 全杯</div>
+      <h2 id="capTitle">一杯，五層。</h2>
+      <p id="capBody">封膜、杯身、茶底、珍珠。往下捲，把它一層層拆開。</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="pct" id="pct">00</span>
+    <div class="meter"><div class="meter__fill" id="meterFill"></div></div>
+    <span>百分之</span>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="big">圓圓</div>
+  <div class="bar"><i></i></div>
+  <div class="small">倒茶中 · brewing</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ------------------------------------------------------------------ *
+ *  CONFIG — the only place the shot is defined.
+ *  tests/verify.mjs asserts camera.z ≈ 0 at 50 % scroll, i.e. that the
+ *  first half of the scroll is exactly a 0°→90° orbit at radius r0.
+ * ------------------------------------------------------------------ */
+const CONFIG = {
+  camera: {
+    fov: 32,
+    orbit: Math.PI * 0.5,   // 0° → 90° across the first half of the scroll
+    drift: 0.40,            // extra radians over the second half (× Math.PI)
+    r0: 6.4,
+    r1: 10.8,
+    y0: 2.35,
+    y1: 3.05,
+    targetY0: 0.95,
+    targetY1: 2.90,
+  },
+  explode: { start: 0.55, end: 0.95 },
+  // where each layer travels to, in world units, at 100 % explode
+  travel: {
+    cup:   { pos: [0, 0, 0],      rot: [0, 0, 0] },
+    tea:   { pos: [0, 2.70, 0],   rot: [0, 0, 0] },
+    film:  { pos: [0, 2.95, 0],   rot: [0.14, 0, 0] },
+    straw: { pos: [0, 4.95, 0],   rot: [0, 0, -1.50] },
+  },
+  pearls: { rise: 1.55, spread: 0.12 },
+};
+
+/* ------------------------------- helpers ------------------------------- */
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ------------------------------- renderer ------------------------------ */
+const host = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0xf4ece1, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf4e8d7);
+scene.fog = new THREE.Fog(0xf4e8d7, 13, 36);
+
+const camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, window.innerWidth / window.innerHeight, 0.1, 200);
+
+/* ------------------------------- lighting ------------------------------ */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.02);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.62;
+
+scene.add(new THREE.HemisphereLight(0xfff7ea, 0xd9c3a6, 0.95));
+
+// soft warm key, high and to the front-left, like the reference photo
+const key = new THREE.DirectionalLight(0xfff1dd, 2.9);
+key.position.set(3.0, 6.4, 4.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 1;
+key.shadow.camera.far = 30;
+key.shadow.camera.left = -5;
+key.shadow.camera.right = 5;
+key.shadow.camera.top = 7;
+key.shadow.camera.bottom = -4;
+key.shadow.bias = -0.0006;
+key.shadow.normalBias = 0.012;
+key.shadow.radius = 2;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0xffe2c2, 0.75);
+rim.position.set(-4.4, 3.0, -3.6);
+scene.add(rim);
+
+const fill = new THREE.DirectionalLight(0xffffff, 0.32);
+fill.position.set(-2.0, 1.6, 4.6);
+scene.add(fill);
+
+/* -------------------------------- floor -------------------------------- */
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(40, 128),
+  new THREE.MeshStandardMaterial({ color: 0xf7f0e4, roughness: 0.95, metalness: 0 }),
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.02;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------------------------- explode spine ---------------------------- */
+// a faint construction axis that fades in with the explosion
+const spineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, -0.15, 0),
+  new THREE.Vector3(0, 5.45, 0),
+]);
+const spineMat = new THREE.LineBasicMaterial({ color: 0x2b2119, transparent: true, opacity: 0, depthWrite: false });
+const spine = new THREE.Line(spineGeo, spineMat);
+scene.add(spine);
+
+/* ------------------------------ cup rig -------------------------------- */
+const rig = new THREE.Group();
+scene.add(rig);
+
+const parts = { cup: [], tea: [], film: [], straw: [], pearls: [] };
+const basePos = new Map();
+const baseRot = new Map();
+const pearlSeed = new Map();
+
+const classify = (name) => {
+  const n = (name || '').toLowerCase();
+  if (n.startsWith('cup')) return 'cup';
+  if (n.startsWith('tea')) return 'tea';
+  if (n.startsWith('film') || n.startsWith('seal')) return 'film';
+  if (n.startsWith('straw')) return 'straw';
+  if (n.startsWith('pearl')) return 'pearls';
+  return null;
+};
+
+const PEARL_MATS = [
+  new THREE.MeshPhysicalMaterial({
+    color: 0x9d5a1c, roughness: 0.12, metalness: 0,
+    clearcoat: 0.55, clearcoatRoughness: 0.08,
+    transparent: true, opacity: 0.97, envMapIntensity: 0.55,
+  }),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x7b4312, roughness: 0.16, metalness: 0,
+    clearcoat: 0.5, clearcoatRoughness: 0.1,
+    transparent: true, opacity: 0.98, envMapIntensity: 0.5,
+  }),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xbe7f63, roughness: 0.14, metalness: 0,
+    clearcoat: 0.5, clearcoatRoughness: 0.09,
+    transparent: true, opacity: 0.95, envMapIntensity: 0.55,
+  }),
+];
+
+function tuneMaterials(root) {
+  let n = 0;
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = false;
+    const m = o.material;
+    if (!m) return;
+    m.envMapIntensity = 0.9;
+    const k = (o.name || '').toLowerCase();
+
+    if (k.startsWith('cup')) {
+      // thin clear PP cup: alpha blend (transmission would hide the boba)
+      m.transparent = true;
+      m.opacity = 0.13;
+      m.depthWrite = false;
+      m.side = THREE.DoubleSide;
+      m.roughness = 0.05;
+      m.metalness = 0;
+      m.color.set(0xfdfcf8);
+      m.envMapIntensity = 1.25;
+      o.renderOrder = 4;
+      o.castShadow = false;
+    } else if (k.startsWith('film')) {
+      m.transparent = false;
+      m.opacity = 1;
+      m.roughness = 0.40;
+      m.metalness = 0.06;
+      m.color.set(0xfbf7ee);
+      o.renderOrder = 5;
+    } else if (k.startsWith('tea')) {
+      m.transparent = true;
+      m.opacity = 0.92;
+      m.depthWrite = false;
+      m.roughness = 0.18;
+      m.metalness = 0;
+      m.color.set(0xc4884f);
+      o.renderOrder = 1;
+    } else if (k.startsWith('pearl')) {
+      o.material = PEARL_MATS[n % 3 === 0 ? 2 : n % 3 === 1 ? 0 : 1];
+      n++;
+      o.renderOrder = 3;
+    } else if (k.startsWith('straw')) {
+      m.roughness = 0.34;
+      m.metalness = 0;
+      m.color.set(0x8e2f22);
+    }
+  });
+}
+
+/* ------------------------- printed cup label --------------------------- */
+// Drawn on a canvas so the wordmark stays crisp at any viewport size.
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function labelTexture() {
+  const c = document.createElement('canvas');
+  c.width = 2048; c.height = 1024;
+  const g = c.getContext('2d');
+  const ink = '#1b1714';
+  g.fillStyle = ink;
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+
+  const latin = '800 158px "Avenir Next", "Futura", "Helvetica Neue", Arial, sans-serif';
+  g.font = latin;
+  g.fillText('Lady', 1010, 452);
+  g.fillText('BoBo', 1010, 612);
+
+  g.font = '700 34px "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+  g.textAlign = 'left';
+  g.fillText('TM', 1120, 580);
+
+  // 圓圓小姐 badge
+  g.strokeStyle = ink;
+  g.lineWidth = 5;
+  roundRect(g, 1032, 292, 222, 72, 25);
+  g.stroke();
+  g.fillStyle = ink;
+  g.textAlign = 'center';
+  g.font = '600 38px "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif';
+  g.fillText('圓圓小姐', 1143, 342);
+
+  // tagline
+  g.font = '500 40px "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif';
+  g.fillStyle = ink;
+  g.fillText('黑糖珍珠．芋圓．茶飲', 1010, 702);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+
+function buildLabel() {
+  const geo = new THREE.CylinderGeometry(0.4305, 0.3225, 1.55, 128, 1, true);
+  const mat = new THREE.MeshBasicMaterial({
+    map: labelTexture(),
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'Label';
+  mesh.position.y = 0.95;
+  mesh.rotation.y = Math.PI;    // cylinder u=0.5 faces -Z; turn the print to +Z
+  mesh.renderOrder = 6;
+  return mesh;
+}
+
+function captureRest(root) {
+  basePos.clear(); baseRot.clear();
+  const rnd = mulberry32(1998);
+  root.updateWorldMatrix(true, true);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const kind = classify(o.name);
+    if (!kind) return;
+    if (!parts[kind].includes(o)) parts[kind].push(o);
+    const wp = new THREE.Vector3();
+    o.getWorldPosition(wp);
+    basePos.set(o, wp.clone());
+    baseRot.set(o, o.rotation.clone());
+  });
+}
+
+/* --------------------------- placeholder -------------------------------- */
+function buildPlaceholder() {
+  const g = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.62, 1.9, 48, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xfdfbf7, roughness: .08, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false }));
+  cup.name = 'Cup'; cup.position.y = 0.95;
+  g.add(cup);
+  const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.745, 0.745, 1.25, 48),
+    new THREE.MeshStandardMaterial({ color: 0xc79a66, roughness: .26, transparent: true, opacity: .66, depthWrite: false }));
+  tea.name = 'Tea'; tea.position.y = 0.66; g.add(tea);
+  const film = new THREE.Mesh(new THREE.CylinderGeometry(0.79, 0.79, 0.012, 48),
+    new THREE.MeshStandardMaterial({ color: 0xf3ede0, roughness: .34, metalness: .12, transparent: true, opacity: .94 }));
+  film.name = 'Film'; film.position.y = 1.906; g.add(film);
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 1.95, 24),
+    new THREE.MeshStandardMaterial({ color: 0x7d2b20, roughness: .38 }));
+  straw.name = 'Straw'; straw.position.set(0, 1.16, 0); straw.rotation.set(0.05, -0.16, 0); g.add(straw);
+  const rnd = mulberry32(7);
+  for (let i = 0; i < 15; i++) {
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.088, 2),
+      new THREE.MeshStandardMaterial({ color: 0x2a1a15, roughness: .2 }));
+    const a = (i / 15) * Math.PI * 2;
+    const r = 0.15 + rnd() * 0.45;
+    p.name = 'Pearl_' + String(i + 1).padStart(2, '0');
+    p.position.set(Math.cos(a) * r, 0.13 + rnd() * 0.12, Math.sin(a) * r);
+    g.add(p);
+  }
+  return g;
+}
+
+/* -------------------------------- load --------------------------------- */
+let assetMissing = false;
+
+function onAssetReady(root) {
+  tuneMaterials(root);
+  rig.add(root);
+  captureRest(rig);
+  rig.add(buildLabel());
+  document.getElementById('loader').classList.add('gone');
+  window.__asset = {
+    missing: assetMissing,
+    parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v.length])),
+  };
+  window.__state = 'ready';
+}
+
+const loader = new GLTFLoader();
+loader.load('./scene.glb', (gltf) => onAssetReady(gltf.scene), undefined, (err) => {
+  console.warn('[yuen-yuen] scene.glb not found — using placeholder cup.', err);
+  assetMissing = true;
+  onAssetReady(buildPlaceholder());
+});
+
+/* ------------------------------- scroll -------------------------------- */
+function progress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return max <= 0 ? 0 : clamp(window.scrollY / max, 0, 1);
+}
+
+const CAM = CONFIG.camera;
+const explodeAmount = (p) => smoothstep(CONFIG.explode.start, CONFIG.explode.end, p);
+
+function placeCamera(p) {
+  const half = Math.min(p / 0.5, 1);
+  const angle = CAM.orbit * half + Math.PI * CAM.drift * smoothstep(0.5, 1, p);
+  const r = lerp(CAM.r0, CAM.r1, smoothstep(0.55, 1, p));
+  const y = lerp(CAM.y0, CAM.y1, smoothstep(0.45, 1, p));
+  camera.position.set(Math.sin(angle) * r, y, Math.cos(angle) * r);
+  const e = explodeAmount(p);
+  camera.lookAt(0, lerp(CAM.targetY0, CAM.targetY1, e), 0);
+}
+
+function applyExplode(e) {
+  const T = CONFIG.travel;
+
+  for (const [kind, list] of Object.entries(parts)) {
+    if (kind === 'pearls') continue;
+    const t = T[kind];
+    if (!t) continue;
+    for (const o of list) {
+      const b = basePos.get(o), br = baseRot.get(o);
+      if (!b) continue;
+      o.position.set(b.x + t.pos[0] * e, b.y + t.pos[1] * e, b.z + t.pos[2] * e);
+      if (br) o.rotation.set(br.x + t.rot[0] * e, br.y + t.rot[1] * e, br.z + t.rot[2] * e);
+    }
+  }
+
+  // the whole boba pile lifts out as one layer, fanning out slightly
+  const P = CONFIG.pearls;
+  for (const o of parts.pearls) {
+    const b = basePos.get(o);
+    if (!b) continue;
+    const r = Math.hypot(b.x, b.z) || 1;
+    o.position.set(
+      b.x + (b.x / r) * P.spread * e,
+      b.y + P.rise * e,
+      b.z + (b.z / r) * P.spread * e,
+    );
+  }
+
+  spineMat.opacity = 0.10 * e;
+  spine.visible = e > 0.002;
+}
+
+/* ------------------------------- copy ---------------------------------- */
+const PHASES = [
+  { at: 0.00, i: 0, k: '00 — 全杯', t: '一杯，五層。', b: '封膜、杯身、茶底、珍珠。往下捲，把它一層層拆開。' },
+  { at: 0.22, i: 1, k: '01 — 封膜', t: '先封住，再出發。', b: '鋁箔封口壓在杯緣上，不讓香氣跑掉，也不讓外送員的煞車濺出來。' },
+  { at: 0.42, i: 2, k: '02 — 杯身', t: '剛好看見底下的黑。', b: '零點九毫米的透明杯壁，杯口微收，握起來剛好一手。' },
+  { at: 0.63, i: 3, k: '03 — 茶底', t: '三比一，不加奶精。', b: '錫蘭紅茶兌鮮奶。茶要夠濃，才壓得住黑糖的甜。' },
+  { at: 0.80, i: 4, k: '04 — 珍珠', t: '九十分鐘，八點五毫米。', b: '黑糖慢熬，起鍋前十分鐘才下珍珠。冷了會硬，所以要趁熱。' },
+];
+
+const captionEl = document.getElementById('caption');
+const capKicker = document.getElementById('capKicker');
+const capTitle = document.getElementById('capTitle');
+const capBody = document.getElementById('capBody');
+const pctEl = document.getElementById('pct');
+const meterFill = document.getElementById('meterFill');
+const stepEls = [...document.querySelectorAll('.steps li')];
+
+let phaseIndex = -1;
+function setPhase(i) {
+  if (i === phaseIndex) return;
+  phaseIndex = i;
+  const ph = PHASES[i];
+  captionEl.classList.add('out');
+  setTimeout(() => {
+    capKicker.textContent = ph.k;
+    capTitle.textContent = ph.t;
+    capBody.textContent = ph.b;
+    captionEl.classList.remove('out');
+  }, 200);
+  stepEls.forEach((el, j) => el.classList.toggle('on', j === i));
+}
+
+/* -------------------------------- loop --------------------------------- */
+let lastP = 0;
+
+function tick() {
+  requestAnimationFrame(tick);
+  const p = progress();
+  lastP = p;
+
+  placeCamera(p);
+  applyExplode(explodeAmount(p));
+
+  const pct = Math.round(p * 100);
+  pctEl.textContent = String(pct).padStart(2, '0');
+  meterFill.style.width = (p * 100).toFixed(2) + '%';
+
+  let idx = 0;
+  for (let i = PHASES.length - 1; i >= 0; i--) { if (p >= PHASES[i].at) { idx = i; break; } }
+  setPhase(idx);
+
+  renderer.render(scene, camera);
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+}
+window.addEventListener('resize', onResize);
+
+/* ------------------------------- debug --------------------------------- */
+window.__game = {
+  get progress() { return lastP; },
+  get explode() { return explodeAmount(lastP); },
+  camera,
+  renderer,
+  scene,
+  config: CONFIG,
+  parts,
+  setProgress(p) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.round(p * max));
+  },
+  /** test-only nudge; the verifier uses it to prove the harness can fail */
+  debugOffset: new THREE.Vector3(),
+};
+
+const _placeCamera = placeCamera;
+placeCamera = (p) => { _placeCamera(p); camera.position.add(window.__game.debugOffset); };
+
+tick();
+</script>
+</body>
+</html>

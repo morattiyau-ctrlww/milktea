@@ -1,0 +1,16 @@
+{
+  "name": "yuen-yuen-bubble-tea",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "build:asset": "node tools/build-asset.mjs",
+    "verify": "node tests/verify.mjs",
+    "verify:update": "node tests/verify.mjs --update",
+    "verify:selftest": "node tests/verify.mjs --selftest",
+    "shot": "node tests/verify.mjs --update"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}
